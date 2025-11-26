@@ -96,7 +96,18 @@ class RoomDetailSerializer(serializers.ModelSerializer):
     room_image = RoomImageSerializer(many=True, read_only=True)
     class Meta:
         model = Room
-        fields = ['room_status', 'room_number','price','id','room_type','description',]
+        fields = ['room_status', 'room_number','price','id','room_type','description','room_image']
+
+class RoomCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Room
+        fields = '__all__'
+
+class ReviewCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Review
+        fields = '__all__'
+
 
 class ReviewSerializer(serializers.ModelSerializer):
     created_date=serializers.DateTimeField(format='%d-%m-%Y %H:%M')
@@ -122,6 +133,12 @@ class HotelListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Hotel
         fields = ['hotel_name','hotel_image','city','hotel_stars','description']
+
+
+class HotelCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Hotel
+        fields = '__all__'
 
 class CityDetailSerializer(serializers.ModelSerializer):
     hotel_city = HotelListSerializer(many=True, read_only=True)

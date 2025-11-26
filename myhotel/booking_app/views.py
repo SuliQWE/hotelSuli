@@ -1,16 +1,19 @@
 from rest_framework import viewsets, generics , status
 from rest_framework.filters import SearchFilter, OrderingFilter
 from .pagination import HotelPagination,RoomPagination
-
+from .permissions import CheckRolePermission, CreateHotelPermission
 from .serializers import (UserProfileListSerializer,UserProfileDetailSerializer,CityListSerializer,HotelListSerializer,
-                         RoomListSerializer,ReviewSerializer,BookingSerializer,
-                          CityDetailSerializer,HotelDetailSerializer,RoomDetailSerializer,UserSerializer,LoginSerializer)
+                         RoomListSerializer,ReviewCreateSerializer,BookingSerializer,
+                          CityDetailSerializer,HotelDetailSerializer,RoomDetailSerializer,UserSerializer,LoginSerializer
+                          ,HotelCreateSerializer,RoomCreateSerializer)
 from .models import (UserProfile, City,Hotel,Room,Review, Booking)
 from django_filters.rest_framework import DjangoFilterBackend
-from .filters import RoomFilter
+from .filters import RoomFilter, HotelFilter
 from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
+
+
 
 
 class RegisterView(generics.CreateAPIView):
@@ -74,8 +77,9 @@ class HotelListAPIView(generics.ListAPIView):
     queryset = Hotel.objects.all()
     serializer_class = HotelListSerializer
     filter_backends = (DjangoFilterBackend,
-                      SearchFilter,)
-    filterset_fields = ('country', 'city', 'hotel_stars', 'hotel_services')
+                      SearchFilter,
+                       OrderingFilter,)
+    filterset_class = HotelFilter
     search_fields = ('hotel_name',)
     ordering_fields = ('hotel_stars',)
     pagination_class = HotelPagination
@@ -84,6 +88,11 @@ class HotelListAPIView(generics.ListAPIView):
 class HotelDetailAPIView(generics.RetrieveAPIView):
     queryset = Hotel.objects.all()
     serializer_class = HotelDetailSerializer
+
+class HotelViewSet(viewsets.ModelViewSet):
+    queryset = Hotel.objects.all()
+    serializer_class = HotelCreateSerializer
+    permission_classes = [CreateHotelPermission]
 
 class RoomListAPIView(generics.ListAPIView):
     queryset = Room.objects.all()
@@ -100,10 +109,32 @@ class RoomDetailAPIView(generics.RetrieveAPIView):
     queryset = Room.objects.all()
     serializer_class = RoomDetailSerializer
 
-class ReviewViewSet(viewsets.ModelViewSet):
+class RoomViewSet(viewsets.ModelViewSet):
+    queryset = Room.objects.all()
+    serializer_class = RoomCreateSerializer
+    permission_classes = [CreateHotelPermission]
+
+    def get_queryset(self):
+        return Review.objects.filter(id=self.request.user.id)
+
+class ReviewCreateAPIView(generics.CreateAPIView):
     queryset = Review.objects.all()
-    serializer_class = ReviewSerializer
+    serializer_class = ReviewCreateSerializer
+    permission_classes = [CheckRolePermission]
+
+class ReviewEditAPIView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Review.objects.all()
+    serializer_class = ReviewCreateSerializer
+    permission_classes = [CheckRolePermission]
+
+    def get_queryset(self):
+        return Review.objects.filter(id=self.request.user.id)
+
 
 class BookingViewSet(viewsets.ModelViewSet):
     queryset = Booking.objects.all()
     serializer_class = BookingSerializer
+    permission_classes = [CheckRolePermission]
+
+    def get_queryset(self):
+        return Review.objects.filter(id=self.request.user.id)

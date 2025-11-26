@@ -1,6 +1,6 @@
 from django.urls import path, include
 from .views import (UserProfileListAPIView,UserProfileDetailAPIView,CityListAPIView,CityDetailAPIView,HotelListAPIView,HotelDetailAPIView,
-                    ReviewViewSet, BookingViewSet, RoomListAPIView,RoomDetailAPIView,RegisterView,CustomLoginView,LogoutView)
+                    ReviewCreateAPIView, BookingViewSet, RoomListAPIView,RoomDetailAPIView,RegisterView,CustomLoginView,LogoutView, ReviewEditAPIView , HotelViewSet,RoomViewSet)
 from rest_framework import routers
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
@@ -9,8 +9,9 @@ from rest_framework_simplejwt.views import (
 )
 
 router = routers.SimpleRouter()
-router.register(r'review', ReviewViewSet)
-router.register(r'booking', BookingViewSet)
+router.register(r'booking', BookingViewSet),
+router.register(r'hotel_create', HotelViewSet)
+router.register(r'room_create', RoomViewSet)
 
 urlpatterns = [
     path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
@@ -28,4 +29,6 @@ urlpatterns = [
     path('room/<int:pk>/', RoomDetailAPIView.as_view(), name='room_detail'),
     path('user/', UserProfileListAPIView.as_view(), name='user_list'),
     path('user/<int:pk>/', UserProfileDetailAPIView.as_view(), name='user_detail'),
+    path('review/', ReviewCreateAPIView.as_view(), name='review'),
+    path('review/<int:pk>/', ReviewEditAPIView.as_view(), name='review_edit')
 ]

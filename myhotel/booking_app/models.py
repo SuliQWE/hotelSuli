@@ -23,7 +23,7 @@ class UserProfile(AbstractUser):
     registration_date = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f'{self.first_name}, {self.last_name}'
+        return f'{self.first_name},{self.last_name}'
 
 class City(models.Model):
     country = models.ForeignKey(Country, on_delete=models.CASCADE, null=True, blank=True)
@@ -50,6 +50,10 @@ class Hotel(models.Model):
     hotel_stars = models.PositiveSmallIntegerField(choices=[(i, str(i)) for i in range(1, 6)])
     description = models.TextField()
     hotel_services = models.ManyToManyField(Service)
+    owner = models.ForeignKey(UserProfile, on_delete=models.CASCADE, null=True, blank=True)
+
+    def __str__(self):
+        return self.hotel_name
 
     def avg_rating(self):
         review = self.hotel_review.all()
